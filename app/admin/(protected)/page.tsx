@@ -4,7 +4,7 @@
 import {
     useCallback,
     useEffect,
-    useMemo,
+    useRef,
     useState,
 } from "react";
 import { useRouter } from "next/navigation";
@@ -83,7 +83,14 @@ const makeSlug = (value: string) =>
 
 export default function AdminDashboard() {
     const router = useRouter();
-    const supabase = useMemo(() => createClient(), []);
+    const supabaseRef = useRef<ReturnType<typeof createClient> | null>(null);
+    const getSupabase = useCallback(() => {
+        if (!supabaseRef.current) {
+            supabaseRef.current = createClient();
+        }
+
+        return supabaseRef.current;
+    }, []);
 
     // AUTHENTICATION
     const [authChecking, setAuthChecking] = useState(true);
@@ -93,6 +100,7 @@ export default function AdminDashboard() {
 
         async function checkAuth() {
             try {
+                const supabase = getSupabase();
                 const { data, error } = await supabase.auth.getUser();
 
                 if (!active) return;
@@ -125,7 +133,7 @@ export default function AdminDashboard() {
         return () => {
             active = false;
         };
-    }, [router, supabase]);
+    }, [getSupabase, router]);
 
     // STATES
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -154,6 +162,7 @@ export default function AdminDashboard() {
     const fetchVehicles = useCallback(async () => {
         setLoading(true);
 
+        const supabase = getSupabase();
         const { data, error } = await supabase
             .from("vehicles")
             .select("*")
@@ -167,7 +176,7 @@ export default function AdminDashboard() {
         }
 
         setLoading(false);
-    }, [supabase]);
+    }, [getSupabase]);
 
     useEffect(() => {
         if (!authChecking) {
@@ -301,6 +310,7 @@ export default function AdminDashboard() {
         setModalError("");
 
         try {
+            const supabase = getSupabase();
             const slug = makeSlug(form.slug || form.name);
 
             if (!form.name.trim() || !form.brand.trim()) {
@@ -441,6 +451,7 @@ export default function AdminDashboard() {
         setDeletingId(vehicle.id);
         setError("");
 
+        const supabase = getSupabase();
         const { error } = await supabase
             .from("vehicles")
             .delete()
@@ -466,6 +477,7 @@ export default function AdminDashboard() {
                 ? "Sold"
                 : "Available";
 
+        const supabase = getSupabase();
         const { error } = await supabase
             .from("vehicles")
             .update({ status: nextStatus })
@@ -487,6 +499,7 @@ export default function AdminDashboard() {
         setLoggingOut(true);
         setError("");
 
+        const supabase = getSupabase();
         const { error } = await supabase.auth.signOut();
 
         if (error) {
