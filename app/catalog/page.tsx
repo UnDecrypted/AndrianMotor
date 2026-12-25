@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+import { createSupabaseClient } from "@/lib/supabase";
 import { formatPrice, type Vehicle } from "@/lib/vehicles";
 
 export default function KatalogPage() {
@@ -28,6 +28,7 @@ export default function KatalogPage() {
             setLoading(true);
             setError("");
 
+            const supabase = createSupabaseClient();
             const { data, error } = await supabase
                 .from("vehicles")
                 .select("*")

@@ -2,7 +2,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { connection } from "next/server";
+import { createSupabaseClient } from "@/lib/supabase";
 import { Vehicle, formatPrice } from "@/lib/vehicles";
 
 type Props = {
@@ -36,6 +37,9 @@ function VehicleLoading() {
 async function VehicleDetail({ params }: Props) {
   const { slug } = await params;
 
+  await connection();
+
+  const supabase = createSupabaseClient();
   const { data, error } = await supabase
     .from("vehicles")
     .select("*")
