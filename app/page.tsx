@@ -1,69 +1,118 @@
-import Image from "next/image";
 
-export default function Home() {
+export default function HeroClean() {
+  const nomorWA = "6281234567890";
+
+  const bgImage =
+    "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=2000&q=90";
+
+  const features = [
+    {
+      number: "01",
+      title: "UNIT TERKURASI",
+      description: "Pilihan kendaraan dengan kondisi terpilih.",
+    },
+    {
+      number: "02",
+      title: "DOKUMEN JELAS",
+      description: "STNK dan BPKB dengan legalitas terjamin.",
+    },
+    {
+      number: "03",
+      title: "TRANSAKSI AMAN",
+      description: "Proses pembelian transparan dan terpercaya.",
+    },
+  ];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <section className="relative isolate flex min-h-[calc(100svh-76px)] flex-col overflow-hidden bg-[#090909] text-white">
+
+      {/* BACKGROUND */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-20 bg-cover bg-center"
+        style={{ backgroundImage: `url(${bgImage})` }}
+      />
+
+      {/* OVERLAY */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#090909] via-[#090909]/85 to-[#090909]/35" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#090909] via-transparent to-[#090909]/30" />
+
+      {/* MAIN CONTENT */}
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 py-10 sm:px-10">
+
+        <div className="max-w-3xl">
+
+          {/* LABEL */}
+          <div className="flex items-center gap-3">
+            <span className="h-[2px] w-10 bg-red-600" />
+            <p className="text-[10px] font-black tracking-[0.35em] text-red-500 sm:text-xs">
+              ANDRIAN MOTOR / AUTOMOTIVE SHOWROOM
+            </p>
+          </div>
+
+          {/* HEADING */}
+          <h1 className="mt-6 text-5xl font-black uppercase leading-[0.95] tracking-[-0.045em] sm:text-7xl lg:text-[82px]">
+            FIND YOUR
+            <br />
+            NEXT
+            <br />
+            <span className="text-red-600">MACHINE.</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+          {/* DESCRIPTION */}
+          <p className="mt-6 max-w-xl border-l-2 border-red-600 pl-4 text-sm leading-7 text-neutral-300 sm:text-base">
+            Temukan kendaraan pilihan dengan kualitas terkurasi,
+            dokumen lengkap, dan proses transaksi yang transparan.
+            Karena setiap perjalanan dimulai dari pilihan yang tepat.
           </p>
+
+          {/* CTA */}
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a
+              href="catalog"
+              className="group flex items-center gap-5 bg-red-600 px-7 py-4 text-xs font-black tracking-widest text-white transition hover:bg-red-700"
+            >
+              EXPLORE CATALOG
+              <span className="text-lg transition-transform group-hover:translate-x-1">
+                →
+              </span>
+            </a>
+
+            <a
+              href={`https://wa.me/${nomorWA}?text=${encodeURIComponent(
+                "Halo MotoClean, saya ingin mengetahui unit kendaraan yang tersedia."
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-4 border border-white/30 bg-black/20 px-7 py-4 text-xs font-black tracking-widest text-white backdrop-blur-sm transition hover:border-white hover:bg-white hover:text-black"
+            >
+              CONTACT SHOWROOM ↗
+            </a>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* FEATURES */}
+        <div className="mt-12 grid grid-cols-1 border-t border-white/15 sm:grid-cols-3 lg:mt-14">
+          {features.map((item) => (
+            <div
+              key={item.number}
+              className="border-b border-white/10 py-4 sm:border-b-0 sm:border-r sm:px-6 sm:first:pl-0 sm:last:border-r-0"
+            >
+              <span className="text-xs font-black tracking-widest text-red-600">
+                / {item.number}
+              </span>
+
+              <h3 className="mt-2 text-xs font-black tracking-[0.15em] text-white">
+                {item.title}
+              </h3>
+
+              <p className="mt-1 text-xs leading-relaxed text-neutral-500">
+                {item.description}
+              </p>
+            </div>
+          ))}
         </div>
-      </main>
-    </div>
+      </div>
+    </section>
   );
 }
