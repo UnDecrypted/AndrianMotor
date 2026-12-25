@@ -69,7 +69,7 @@ const FAQS = [
     },
 ];
 
-const WHATSAPP = "6281234567890";
+const WHATSAPP = "6289525032522";
 
 function whatsappLink() {
     const message = encodeURIComponent(

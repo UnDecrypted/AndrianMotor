@@ -48,12 +48,7 @@ const CABANG = [
   {
     nama: "CABANG PUSAT",
     alamat:
-      "Jl. Raya Darmo No. 48, Wonokromo, Kota Surabaya, Jawa Timur 60241.",
-  },
-  {
-    nama: "CABANG BARAT",
-    alamat:
-      "Jl. HR Muhammad No. 92, Pradahkalikendal, Kota Surabaya, Jawa Timur 60226.",
+      "Jl sambiarum lor 7 blok 54D no 16, manukan, Kec. Sambikerep, Kota Surabaya, Jawa Timur 60217",
   },
 ];
 
