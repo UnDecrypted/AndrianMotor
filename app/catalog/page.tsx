@@ -28,22 +28,35 @@ export default function KatalogPage() {
             setLoading(true);
             setError("");
 
-            const supabase = createSupabaseClient();
-            const { data, error } = await supabase
-                .from("vehicles")
-                .select("*")
-                .order("created_at", { ascending: false });
+            try {
+                const supabase = createSupabaseClient();
+                const { data, error } = await supabase
+                    .from("vehicles")
+                    .select("*")
+                    .order("created_at", { ascending: false });
 
-            if (!active) return;
+                if (!active) return;
 
-            if (error) {
-                setError(error.message);
+                if (error) {
+                    setError(error.message);
+                    setVehicles([]);
+                } else {
+                    setVehicles((data ?? []) as Vehicle[]);
+                }
+            } catch (fetchError) {
+                if (!active) return;
+
+                setError(
+                    fetchError instanceof Error
+                        ? fetchError.message
+                        : "Terjadi kesalahan saat memuat katalog."
+                );
                 setVehicles([]);
-            } else {
-                setVehicles((data ?? []) as Vehicle[]);
+            } finally {
+                if (active) {
+                    setLoading(false);
+                }
             }
-
-            setLoading(false);
         }
 
         fetchVehicles();
