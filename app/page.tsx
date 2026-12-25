@@ -1,6 +1,6 @@
 
 export default function HeroClean() {
-  const nomorWA = "6281234567890";
+  const nomorWA = "6298525032522";
 
   const bgImage =
     "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=2000&q=90";
@@ -80,7 +80,7 @@ export default function HeroClean() {
 
             <a
               href={`https://wa.me/${nomorWA}?text=${encodeURIComponent(
-                "Halo MotoClean, saya ingin mengetahui unit kendaraan yang tersedia."
+                "Halo AndrianMotor, saya ingin mengetahui unit kendaraan yang tersedia."
               )}`}
               target="_blank"
               rel="noopener noreferrer"
