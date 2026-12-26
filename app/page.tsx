@@ -1,6 +1,43 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 
 export default function HeroClean() {
   const nomorWA = "6298525032522";
+  const bgRef = useRef(null);
+  const contentRef = useRef(null);
+
+  useEffect(() => {
+    let rafId = null;
+
+    const handleScroll = () => {
+      if (rafId) return;
+
+      rafId = window.requestAnimationFrame(() => {
+        const y = window.scrollY;
+
+        if (bgRef.current) {
+          bgRef.current.style.transform = `translate3d(0, ${y * 0.3}px, 0) scale(1.15)`;
+        }
+
+        if (contentRef.current) {
+          contentRef.current.style.transform = `translate3d(0, ${y * 0.1}px, 0)`;
+          contentRef.current.style.opacity = `${Math.max(1 - y / 700, 0)}`;
+        }
+
+        rafId = null;
+      });
+    };
+
+    // Set posisi awal
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   const bgImage =
     "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=2000&q=90";
@@ -25,23 +62,27 @@ export default function HeroClean() {
 
   return (
     <section className="relative isolate flex min-h-[calc(100svh-76px)] flex-col overflow-hidden bg-[#090909] text-white">
-
-      {/* BACKGROUND */}
+      {/* BACKGROUND WITH PARALLAX */}
       <div
+        ref={bgRef}
         aria-hidden="true"
-        className="absolute inset-0 -z-20 bg-cover bg-center"
-        style={{ backgroundImage: `url(${bgImage})` }}
+        className="absolute inset-0 -z-20 bg-cover bg-center will-change-transform"
+        style={{
+          backgroundImage: `url(${bgImage})`,
+          transform: "translate3d(0, 0, 0) scale(1.15)",
+        }}
       />
 
       {/* OVERLAY */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#090909] via-[#090909]/85 to-[#090909]/35" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#090909] via-transparent to-[#090909]/30" />
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[#090909] via-[#090909]/85 to-[#090909]/35" />
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#090909] via-transparent to-[#090909]/30" />
 
       {/* MAIN CONTENT */}
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 py-10 sm:px-10">
-
+      <div
+        ref={contentRef}
+        className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 py-10 will-change-transform sm:px-10"
+      >
         <div className="max-w-3xl">
-
           {/* LABEL */}
           <div className="flex items-center gap-3">
             <span className="h-[2px] w-10 bg-red-600" />

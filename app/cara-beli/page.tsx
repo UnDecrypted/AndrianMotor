@@ -1,6 +1,7 @@
-
+// app/cara-beli/page.tsx
 import Link from "next/link";
 import type { Metadata } from "next";
+import ParallaxStepsList from "./ParallaxStepsList";
 
 export const metadata: Metadata = {
     title: "Cara Beli",
@@ -84,9 +85,12 @@ export default function CaraBeliPage() {
         <main className="min-h-screen bg-[#090909] text-white">
             {/* HERO */}
             <section className="relative overflow-hidden border-b border-white/10">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_20%,rgba(220,38,38,0.13),transparent_45%)]" />
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_20%,rgba(220,38,38,0.13),transparent_45%)]" />
 
-                <div className="relative mx-auto max-w-7xl px-6 pb-20 pt-32 sm:px-10 lg:px-16 lg:pb-28 lg:pt-40">
+                <div
+                    data-hero-parallax
+                    className="relative mx-auto max-w-7xl px-6 pb-20 pt-32 will-change-transform sm:px-10 lg:px-16 lg:pb-28 lg:pt-40"
+                >
                     <div className="mb-7 flex items-center gap-3">
                         <span className="h-[2px] w-9 bg-red-600" />
                         <span className="text-xs font-semibold uppercase tracking-[0.3em] text-red-500">
@@ -121,7 +125,7 @@ export default function CaraBeliPage() {
                 </div>
             </section>
 
-            {/* STEPS */}
+            {/* STEPS WITH PARALLAX */}
             <section className="mx-auto max-w-7xl px-6 py-24 sm:px-10 lg:px-16 lg:py-32">
                 <div className="mb-16 flex flex-col justify-between gap-5 md:flex-row md:items-end">
                     <div>
@@ -140,38 +144,13 @@ export default function CaraBeliPage() {
                     </p>
                 </div>
 
-                <div className="border-t border-white/10">
-                    {STEPS.map((step) => (
-                        <div
-                            key={step.number}
-                            className="group grid gap-5 border-b border-white/10 py-9 transition-colors hover:bg-white/[0.02] sm:grid-cols-[90px_1fr_1fr] sm:items-center sm:gap-8 sm:px-5"
-                        >
-                            <span className="text-3xl font-light tracking-tighter text-red-600">
-                                {step.number}
-                            </span>
-
-                            <div>
-                                <h3 className="text-xl font-bold uppercase tracking-wide transition-colors group-hover:text-red-500 sm:text-2xl">
-                                    {step.title}
-                                </h3>
-                                <p className="mt-3 max-w-lg text-sm leading-7 text-white/45">
-                                    {step.description}
-                                </p>
-                            </div>
-
-                            <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-white/30 sm:justify-end">
-                                <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
-                                {step.detail}
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                <ParallaxStepsList steps={STEPS} />
             </section>
 
             {/* SHOWROOM CTA */}
             <section className="mx-auto max-w-7xl px-6 pb-24 sm:px-10 lg:px-16">
                 <div className="relative overflow-hidden border border-white/10 bg-[#111] p-8 sm:p-12 lg:p-16">
-                    <div className="absolute -right-20 -top-24 h-80 w-80 rounded-full bg-red-600/10 blur-[100px]" />
+                    <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-red-600/10 blur-[100px]" />
 
                     <div className="relative grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
                         <div>
@@ -217,7 +196,7 @@ export default function CaraBeliPage() {
                     </div>
 
                     <div className="grid gap-0 md:grid-cols-2 md:gap-x-12">
-                        {FAQS.map((faq, index) => (
+                        {FAQS.map((faq) => (
                             <details
                                 key={faq.question}
                                 className="group border-t border-white/10 py-7"

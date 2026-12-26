@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,14 +12,14 @@ type Props = {
 // SKELETON LOADING
 function VehicleLoading() {
   return (
-    <main className="min-h-screen bg-[#090909] px-6 py-10 text-white lg:px-10">
+    <main className="min-h-screen w-full overflow-x-clip bg-[#090909] px-6 py-10 text-white lg:px-10">
       <div className="mx-auto max-w-7xl animate-pulse">
         <div className="h-4 w-40 bg-white/10" />
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-2">
-          <div className="aspect-[4/3] bg-white/10" />
+        <div className="mt-10 grid grid-cols-1 items-stretch gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-14">
+          <div className="min-h-[440px] min-w-0 bg-white/10 lg:h-full" />
 
-          <div className="space-y-5">
+          <div className="min-w-0 space-y-5">
             <div className="h-4 w-32 bg-white/10" />
             <div className="h-14 w-3/4 bg-white/10" />
             <div className="h-20 bg-white/10" />
@@ -74,7 +73,7 @@ async function VehicleDetail({ params }: Props) {
   )}`;
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#090909] text-white">
+    <main className="min-h-screen w-full overflow-x-clip bg-[#090909] text-white">
       <section className="border-b border-white/10 bg-[#0d0d0d]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
           <Link
@@ -101,19 +100,20 @@ async function VehicleDetail({ params }: Props) {
           </p>
         </div>
 
-        <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-14">
-          {/* IMAGE */}
-          <div>
-            <div className="group relative overflow-hidden border border-white/10 bg-[#111]">
-              <div className="aspect-[3/3] overflow-hidden">
-                <img
-                  src={vehicle.image}
-                  alt={vehicle.name}
-                  className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-[1.03]"
-                />
-              </div>
+        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-14">
+          {/* IMAGE MATCHING INFORMATION HEIGHT */}
+          <div className="flex min-w-0 flex-col lg:h-full">
+            <div className="group relative min-h-[420px] w-full flex-1 overflow-hidden border border-white/10 bg-[#111]">
+              <img
+                src={vehicle.image}
+                alt={vehicle.name}
+                className="block h-full w-full max-w-full object-cover object-center transition-transform duration-1000 group-hover:scale-[1.03]"
+                style={{
+                  viewTransitionName: `vehicle-image-${vehicle.slug}`,
+                }}
+              />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
 
               <div className="absolute left-5 top-5 flex flex-wrap gap-2">
                 <span className="bg-red-600 px-4 py-2 text-[9px] font-black tracking-[0.2em]">
@@ -146,7 +146,7 @@ async function VehicleDetail({ params }: Props) {
           </div>
 
           {/* INFORMATION */}
-          <div className="flex flex-col">
+          <div className="flex min-w-0 flex-col">
             <div className="flex items-center justify-between">
               <p className="text-xs font-black tracking-[0.3em] text-red-500">
                 {vehicle.brand.toUpperCase()}
@@ -164,7 +164,7 @@ async function VehicleDetail({ params }: Props) {
               </div>
             </div>
 
-            <h1 className="mt-5 text-4xl font-black uppercase leading-[1.05] tracking-tight sm:text-5xl xl:text-6xl">
+            <h1 className="mt-5 break-words text-4xl font-black uppercase leading-[1.05] tracking-tight sm:text-5xl xl:text-6xl">
               {vehicle.name}
               <span className="text-red-600">.</span>
             </h1>
@@ -185,29 +185,29 @@ async function VehicleDetail({ params }: Props) {
               </p>
             </div>
 
-            {/* SPECIFICATIONS */}
+            {/* SPECIFICATIONS LIST */}
             <div className="mt-8">
-              <div className="mb-5 flex items-center justify-between">
+              <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-[10px] font-black tracking-[0.25em]">
                   VEHICLE SPECIFICATIONS
                 </h2>
 
                 <span className="text-[9px] font-bold text-neutral-600">
-                  07 DETAILS
+                  {String(specifications.length).padStart(2, "0")} DETAILS
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 border-l border-t border-white/10 sm:grid-cols-3">
+              <div className="divide-y divide-white/10 border-y border-white/10">
                 {specifications.map((spec) => (
                   <div
                     key={spec.label}
-                    className="border-b border-r border-white/10 p-4 transition hover:bg-white/[0.03] sm:p-5"
+                    className="flex items-center justify-between gap-4 py-4 transition hover:bg-white/[0.02]"
                   >
-                    <p className="text-[9px] font-bold tracking-[0.15em] text-neutral-500">
+                    <p className="text-[10px] font-bold tracking-[0.18em] text-neutral-500">
                       {spec.label}
                     </p>
 
-                    <p className="mt-3 text-sm font-black text-white">
+                    <p className="text-right text-sm font-black text-white">
                       {spec.value}
                     </p>
                   </div>

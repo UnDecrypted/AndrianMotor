@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 type MenuItem = {
@@ -18,13 +17,48 @@ const MENU_ITEMS: MenuItem[] = [
 
 export default function Navbar() {
   const [menuTerbuka, setMenuTerbuka] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const closeMenu = () => setMenuTerbuka(false);
 
+  useEffect(() => {
+    let rafId: number | null = null;
+
+    const handleScroll = () => {
+      if (rafId !== null) return;
+
+      rafId = window.requestAnimationFrame(() => {
+        const scrolled = window.scrollY > 16;
+        setIsScrolled((prev) => (prev !== scrolled ? scrolled : prev));
+        rafId = null;
+      });
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, []);
+
   return (
     <>
-      <header className="sticky top-0 z-[60] border-b border-white/10 bg-[#090909]/95 backdrop-blur-xl">
-        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-6 lg:px-10">
+      <header
+        className={`sticky top-0 z-[60] border-b transition-all duration-300 ${
+          isScrolled
+            ? "border-white/15 bg-[#090909]/95 shadow-lg shadow-black/40 backdrop-blur-xl"
+            : "border-white/10 bg-[#090909]/80 backdrop-blur-md"
+        }`}
+      >
+        <div
+          className={`mx-auto flex max-w-7xl items-center justify-between px-6 transition-all duration-300 lg:px-10 ${
+            isScrolled ? "h-[66px]" : "h-[76px]"
+          }`}
+        >
           {/* BRAND */}
           <Link
             href="/"

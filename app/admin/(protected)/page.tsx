@@ -528,7 +528,7 @@ export default function AdminDashboard() {
 
     // RENDER
     return (
-        <main className="min-h-screen bg-[#090909] px-5 py-8 text-white sm:px-8 lg:px-10">
+        <main className="min-h-screen overflow-x-hidden bg-[#090909] px-4 py-5 text-white sm:px-8 sm:py-8 lg:px-10">
             <div className="mx-auto max-w-7xl">
 
                 {/* HEADER */}
@@ -550,7 +550,7 @@ export default function AdminDashboard() {
                     <button
                         onClick={logout}
                         disabled={loggingOut}
-                        className="flex items-center justify-center gap-2 border border-white/15 px-5 py-3 text-[10px] font-black tracking-widest transition hover:border-red-500 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex w-full items-center justify-center gap-2 border border-white/15 px-5 py-3 text-[10px] font-black tracking-widest transition hover:border-red-500 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                     >
                         {loggingOut ? "LOGGING OUT..." : "LOGOUT ↗"}
                     </button>
@@ -572,7 +572,7 @@ export default function AdminDashboard() {
                 )}
 
                 {/* STATS */}
-                <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <section className="mt-6 grid grid-cols-3 gap-2 sm:mt-8 sm:gap-4">
                     {[
                         { label: "TOTAL UNIT", value: total, color: "text-white" },
                         { label: "AVAILABLE", value: available, color: "text-green-500" },
@@ -580,13 +580,13 @@ export default function AdminDashboard() {
                     ].map((stat) => (
                         <div
                             key={stat.label}
-                            className="border border-white/10 bg-[#101010] p-6"
+                            className="min-w-0 border border-white/10 bg-[#101010] p-3 sm:p-6"
                         >
-                            <p className="text-[10px] font-bold tracking-[0.2em] text-neutral-500">
+                            <p className="text-[8px] font-bold tracking-wider text-neutral-500 sm:text-[10px] sm:tracking-[0.2em]">
                                 {stat.label}
                             </p>
 
-                            <p className={`mt-4 text-4xl font-black ${stat.color}`}>
+                            <p className={`mt-3 text-2xl font-black sm:mt-4 sm:text-4xl ${stat.color}`}>
                                 {String(stat.value).padStart(2, "0")}
                             </p>
                         </div>
@@ -608,7 +608,7 @@ export default function AdminDashboard() {
 
                         <button
                             onClick={openCreate}
-                            className="bg-red-600 px-6 py-4 text-xs font-black tracking-widest transition hover:bg-red-700"
+                            className="w-full bg-red-600 px-6 py-4 text-xs font-black tracking-widest transition hover:bg-red-700 sm:w-auto"
                         >
                             + TAMBAH KENDARAAN
                         </button>
@@ -626,7 +626,7 @@ export default function AdminDashboard() {
                         <select
                             value={filter}
                             onChange={(e) => setFilter(e.target.value)}
-                            className="border border-white/10 bg-[#111] px-4 py-3 text-xs outline-none focus:border-red-600"
+                            className="w-full border border-white/10 bg-[#111] px-4 py-3 text-xs outline-none focus:border-red-600 sm:w-auto"
                         >
                             <option value="Semua">Semua Status</option>
                             <option value="Available">Available</option>
@@ -634,9 +634,9 @@ export default function AdminDashboard() {
                         </select>
                     </div>
 
-                    {/* TABLE */}
-                    <div className="mt-5 overflow-x-auto border border-white/10">
-                        <table className="w-full min-w-[760px] text-left">
+                    {/* DESKTOP TABLE */}
+                    <div className="mt-5 hidden overflow-hidden border border-white/10 md:block">
+                        <table className="w-full text-left">
                             <thead className="bg-[#111] text-[10px] font-bold tracking-widest text-neutral-500">
                                 <tr>
                                     <th className="p-5">KENDARAAN</th>
@@ -646,88 +646,36 @@ export default function AdminDashboard() {
                                     <th className="p-5 text-right">AKSI</th>
                                 </tr>
                             </thead>
-
                             <tbody>
                                 {loading ? (
-                                    <tr>
-                                        <td colSpan={5} className="p-12 text-center text-xs text-neutral-500">
-                                            Memuat inventaris...
-                                        </td>
-                                    </tr>
+                                    <tr><td colSpan={5} className="p-12 text-center text-xs text-neutral-500">Memuat inventaris...</td></tr>
                                 ) : filteredVehicles.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={5} className="p-12 text-center text-xs text-neutral-500">
-                                            Tidak ada kendaraan ditemukan.
-                                        </td>
-                                    </tr>
+                                    <tr><td colSpan={5} className="p-12 text-center text-xs text-neutral-500">Tidak ada kendaraan ditemukan.</td></tr>
                                 ) : (
                                     filteredVehicles.map((vehicle) => (
-                                        <tr
-                                            key={vehicle.id}
-                                            className="border-t border-white/10 text-xs transition hover:bg-white/[0.02]"
-                                        >
+                                        <tr key={vehicle.id} className="border-t border-white/10 text-xs transition hover:bg-white/[0.02]">
                                             <td className="p-4">
                                                 <div className="flex items-center gap-4">
                                                     <div className="h-14 w-16 shrink-0 overflow-hidden bg-[#1a1a1a]">
-                                                        {vehicle.image && (
-                                                            <img
-                                                                src={vehicle.image}
-                                                                alt={vehicle.name}
-                                                                className="h-full w-full object-cover"
-                                                            />
-                                                        )}
+                                                        {vehicle.image && <img src={vehicle.image} alt={vehicle.name} className="h-full w-full object-cover" />}
                                                     </div>
-
                                                     <div>
                                                         <p className="font-bold">{vehicle.name}</p>
-                                                        <p className="mt-1 text-neutral-500">
-                                                            {vehicle.brand} · {vehicle.year}
-                                                        </p>
+                                                        <p className="mt-1 text-neutral-500">{vehicle.brand} · {vehicle.year}</p>
                                                     </div>
                                                 </div>
                                             </td>
-
-                                            <td className="p-5 text-neutral-400">
-                                                {vehicle.category}
-                                            </td>
-
-                                            <td className="p-5 font-bold">
-                                                {money(vehicle.price)}
-                                            </td>
-
+                                            <td className="p-5 text-neutral-400">{vehicle.category}</td>
+                                            <td className="p-5 font-bold">{money(vehicle.price)}</td>
                                             <td className="p-5">
-                                                <button
-                                                    onClick={() => toggleStatus(vehicle)}
-                                                    disabled={updatingId === vehicle.id}
-                                                    title="Klik untuk mengubah status"
-                                                    className={`border px-3 py-2 text-[9px] font-bold tracking-wider disabled:opacity-40 ${
-                                                        vehicle.status?.toLowerCase() === "available"
-                                                            ? "border-green-500/20 text-green-500 hover:bg-green-500/10"
-                                                            : "border-red-500/20 text-red-500 hover:bg-red-500/10"
-                                                    }`}
-                                                >
-                                                    {updatingId === vehicle.id
-                                                        ? "..."
-                                                        : vehicle.status?.toUpperCase()}
+                                                <button onClick={() => toggleStatus(vehicle)} disabled={updatingId === vehicle.id} title="Klik untuk mengubah status" className={`border px-3 py-2 text-[9px] font-bold tracking-wider disabled:opacity-40 ${vehicle.status?.toLowerCase() === "available" ? "border-green-500/20 text-green-500 hover:bg-green-500/10" : "border-red-500/20 text-red-500 hover:bg-red-500/10"}`}>
+                                                    {updatingId === vehicle.id ? "..." : vehicle.status?.toUpperCase()}
                                                 </button>
                                             </td>
-
                                             <td className="p-5">
                                                 <div className="flex justify-end gap-2">
-                                                    <button
-                                                        onClick={() => openEdit(vehicle)}
-                                                        className="border border-white/15 px-3 py-2 text-[10px] font-bold transition hover:border-white"
-                                                    >
-                                                        EDIT
-                                                    </button>
-
-                                                    <button
-                                                        onClick={() => deleteVehicle(vehicle)}
-                                                        disabled={deletingId === vehicle.id}
-                                                        className="border border-red-500/20 px-3 py-2 text-[10px] font-bold text-red-500 transition hover:bg-red-600 hover:text-white disabled:opacity-40"
-                                                    >
-                                                        {deletingId === vehicle.id ? "..." : "HAPUS"}
-                                                    </button>
+                                                    <button onClick={() => openEdit(vehicle)} className="border border-white/15 px-3 py-2 text-[10px] font-bold transition hover:border-white">EDIT</button>
+                                                    <button onClick={() => deleteVehicle(vehicle)} disabled={deletingId === vehicle.id} className="border border-red-500/20 px-3 py-2 text-[10px] font-bold text-red-500 transition hover:bg-red-600 hover:text-white disabled:opacity-40">{deletingId === vehicle.id ? "..." : "HAPUS"}</button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -735,6 +683,41 @@ export default function AdminDashboard() {
                                 )}
                             </tbody>
                         </table>
+                    </div>
+
+                    {/* MOBILE VEHICLE CARDS */}
+                    <div className="mt-5 space-y-3 md:hidden">
+                        {loading ? (
+                            <div className="border border-white/10 p-10 text-center text-xs text-neutral-500">MEMUAT INVENTARIS...</div>
+                        ) : filteredVehicles.length === 0 ? (
+                            <div className="border border-white/10 p-10 text-center text-xs text-neutral-500">TIDAK ADA KENDARAAN DITEMUKAN.</div>
+                        ) : (
+                            filteredVehicles.map((vehicle) => (
+                                <article key={vehicle.id} className="overflow-hidden border border-white/10 bg-[#101010]">
+                                    <div className="flex gap-3 p-3">
+                                        <div className="h-24 w-28 shrink-0 overflow-hidden bg-[#1a1a1a]">
+                                            {vehicle.image && <img src={vehicle.image} alt={vehicle.name} className="h-full w-full object-cover" />}
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="min-w-0">
+                                                    <p className="truncate text-sm font-black uppercase">{vehicle.name}</p>
+                                                    <p className="mt-1 text-[10px] text-neutral-500">{vehicle.brand} · {vehicle.year}</p>
+                                                </div>
+                                                <span className={`shrink-0 text-[8px] font-black tracking-wider ${vehicle.status?.toLowerCase() === "available" ? "text-green-500" : "text-red-500"}`}>{vehicle.status?.toUpperCase()}</span>
+                                            </div>
+                                            <p className="mt-4 text-sm font-black text-white">{money(vehicle.price)}</p>
+                                            <p className="mt-1 text-[9px] text-neutral-500">{vehicle.category} / {vehicle.condition}</p>
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-3 border-t border-white/10">
+                                        <button onClick={() => openEdit(vehicle)} className="border-r border-white/10 py-3 text-[9px] font-black tracking-widest text-white transition active:bg-white/10">EDIT</button>
+                                        <button onClick={() => toggleStatus(vehicle)} disabled={updatingId === vehicle.id} className="border-r border-white/10 py-3 text-[9px] font-black tracking-widest text-neutral-300 transition active:bg-white/10 disabled:opacity-40">{updatingId === vehicle.id ? "..." : "STATUS"}</button>
+                                        <button onClick={() => deleteVehicle(vehicle)} disabled={deletingId === vehicle.id} className="py-3 text-[9px] font-black tracking-widest text-red-500 transition active:bg-red-500/10 disabled:opacity-40">{deletingId === vehicle.id ? "..." : "HAPUS"}</button>
+                                    </div>
+                                </article>
+                            ))
+                        )}
                     </div>
 
                     <p className="mt-4 text-[10px] tracking-wider text-neutral-600">
@@ -746,17 +729,17 @@ export default function AdminDashboard() {
             {/* CREATE / EDIT MODAL */}
             {modalOpen && (
                 <div
-                    className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/85 p-3 backdrop-blur-sm sm:p-5"
+                    className="fixed inset-0 z-[9999] flex items-end justify-center overflow-y-auto bg-black/85 p-0 backdrop-blur-sm sm:items-center sm:p-5"
                     onMouseDown={(e) => {
                         if (e.target === e.currentTarget && !saving) {
                             closeModal();
                         }
                     }}
                 >
-                    <div className="my-auto flex max-h-[calc(100dvh-24px)] w-full max-w-3xl flex-col overflow-hidden border border-white/10 bg-[#101010] shadow-2xl sm:max-h-[calc(100dvh-40px)]">
+                    <div className="my-auto flex max-h-[94dvh] w-full max-w-3xl flex-col overflow-hidden border border-white/10 bg-[#101010] shadow-2xl sm:max-h-[calc(100dvh-40px)]">
 
                         {/* MODAL HEADER */}
-                        <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#101010] p-5 sm:p-6">
+                        <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#101010] p-4 sm:p-6">
                             <div>
                                 <p className="text-[9px] font-black tracking-[0.3em] text-red-500">
                                     ANDRIAN MOTOR / INVENTORY
@@ -784,7 +767,7 @@ export default function AdminDashboard() {
                             onSubmit={saveVehicle}
                             className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
                         >
-                            <div className="p-5 sm:p-6">
+                            <div className="p-4 sm:p-6">
 
                                 {/* IMAGE */}
                                 <div className="mb-7">
@@ -1032,12 +1015,12 @@ export default function AdminDashboard() {
                         </form>
 
                         {/* FIXED FOOTER */}
-                        <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-white/10 bg-[#101010] p-5 sm:flex-row sm:justify-end sm:p-6">
+                        <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-white/10 bg-[#101010] p-4 sm:flex-row sm:justify-end sm:gap-3 sm:p-6">
                             <button
                                 type="button"
                                 disabled={saving}
                                 onClick={closeModal}
-                                className="border border-white/15 px-6 py-4 text-xs font-bold tracking-widest transition hover:border-white disabled:opacity-50"
+                                className="w-full border border-white/15 px-6 py-4 text-xs font-bold tracking-widest transition hover:border-white disabled:opacity-50 sm:w-auto"
                             >
                                 BATAL
                             </button>
@@ -1046,7 +1029,7 @@ export default function AdminDashboard() {
                                 type="submit"
                                 form="vehicle-admin-form"
                                 disabled={saving}
-                                className="bg-red-600 px-8 py-4 text-xs font-black tracking-widest transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="w-full bg-red-600 px-8 py-4 text-xs font-black tracking-widest transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                             >
                                 {saving
                                     ? "MENYIMPAN..."
