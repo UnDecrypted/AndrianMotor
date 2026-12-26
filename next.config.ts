@@ -4,7 +4,6 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
-    viewTransition: true,
   },
   cacheComponents: true,
   partialPrefetching: true,

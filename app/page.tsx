@@ -4,14 +4,14 @@ import { useEffect, useRef } from "react";
 
 export default function HeroClean() {
   const nomorWA = "6298525032522";
-  const bgRef = useRef(null);
-  const contentRef = useRef(null);
+  const bgRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let rafId = null;
+    let rafId: number | null = null;
 
     const handleScroll = () => {
-      if (rafId) return;
+      if (rafId !== null) return;
 
       rafId = window.requestAnimationFrame(() => {
         const y = window.scrollY;
@@ -35,7 +35,7 @@ export default function HeroClean() {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, []);
 
