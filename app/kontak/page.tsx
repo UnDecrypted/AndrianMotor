@@ -1,10 +1,7 @@
+// app/kontak/page.tsx
+"use client";
 
-import type { Metadata } from "next";
-
-export const metadata: Metadata = {
-    title: "Kontak",
-    description: "Hubungi Andrian Motor melalui kontak resmi kami.",
-};
+import { useEffect, useRef } from "react";
 
 const CONTACTS = [
     {
@@ -30,12 +27,72 @@ function whatsappLink(phone: string, name: string) {
 }
 
 export default function KontakPage() {
+    const heroRef = useRef<HTMLDivElement | null>(null);
+    const numberRefs = useRef<(HTMLSpanElement | null)[]>([]);
+
+    useEffect(() => {
+        if (
+            typeof window !== "undefined" &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+            return;
+        }
+
+        let rafId: number | null = null;
+
+        const updateParallax = () => {
+            const scrollY = window.scrollY;
+            const viewportHeight = window.innerHeight;
+
+            if (heroRef.current) {
+                const heroOffset = Math.min(scrollY * 0.14, 72);
+                heroRef.current.style.transform = `translate3d(0, ${heroOffset}px, 0)`;
+            }
+
+            numberRefs.current.forEach((el) => {
+                if (!el) return;
+                const rect = el.getBoundingClientRect();
+                if (rect.bottom < -80 || rect.top > viewportHeight + 80) {
+                    return;
+                }
+
+                const progress =
+                    (rect.top + rect.height * 0.5 - viewportHeight * 0.5) /
+                    viewportHeight;
+                const offsetY = Math.max(Math.min(progress * -16, 16), -16);
+                el.style.transform = `translate3d(0, ${offsetY}px, 0)`;
+            });
+
+            rafId = null;
+        };
+
+        const handleScroll = () => {
+            if (rafId !== null) return;
+            rafId = window.requestAnimationFrame(updateParallax);
+        };
+
+        updateParallax();
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        window.addEventListener("resize", handleScroll, { passive: true });
+
+        return () => {
+            window.removeEventListener("scroll", handleScroll);
+            window.removeEventListener("resize", handleScroll);
+            if (rafId !== null) {
+                window.cancelAnimationFrame(rafId);
+            }
+        };
+    }, []);
+
     return (
         <main className="min-h-screen bg-[#090909] text-white">
             <section className="relative overflow-hidden border-b border-white/10">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_20%,rgba(220,38,38,0.12),transparent_45%)]" />
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_20%,rgba(220,38,38,0.12),transparent_45%)]" />
 
-                <div className="relative mx-auto max-w-7xl px-6 pb-20 pt-32 sm:px-10 lg:px-16 lg:pb-28 lg:pt-40">
+                <div
+                    ref={heroRef}
+                    className="relative mx-auto max-w-7xl px-6 pb-20 pt-32 will-change-transform sm:px-10 lg:px-16 lg:pb-28 lg:pt-40"
+                >
                     <div className="mb-7 flex items-center gap-3">
                         <span className="h-[2px] w-9 bg-red-600" />
                         <span className="text-xs font-semibold uppercase tracking-[0.3em] text-red-500">
@@ -74,7 +131,12 @@ export default function KontakPage() {
                             key={contact.id}
                             className="group grid gap-5 border-b border-white/10 py-8 transition-colors hover:bg-white/[0.02] sm:grid-cols-[70px_1fr_auto] sm:items-center sm:gap-8 sm:px-5"
                         >
-                            <span className="text-2xl font-light text-red-600">
+                            <span
+                                ref={(el) => {
+                                    numberRefs.current[index] = el;
+                                }}
+                                className="inline-block text-2xl font-light text-red-600 will-change-transform"
+                            >
                                 {String(index + 1).padStart(2, "0")}
                             </span>
 

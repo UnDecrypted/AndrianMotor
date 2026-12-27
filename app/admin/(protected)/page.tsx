@@ -23,7 +23,8 @@ type Vehicle = {
     condition: string;
     status: string;
     image: string;
-    mileage: number | null;
+    images?: string[] | null;
+    mileage: string | null;
     description: string | null;
     color?: string | null;
     engine?: string | null;
@@ -47,6 +48,12 @@ type VehicleForm = {
     color: string;
     engine: string;
     plate_number: string;
+};
+
+type ImageItem = {
+    id: string;
+    url?: string;
+    file?: File;
 };
 
 const initialForm: VehicleForm = {
@@ -151,8 +158,9 @@ export default function AdminDashboard() {
     const [editingId, setEditingId] = useState<string | null>(null);
 
     const [form, setForm] = useState<VehicleForm>(initialForm);
-    const [selectedFile, setSelectedFile] = useState<File | null>(null);
-    const [preview, setPreview] = useState("");
+    const [imageItems, setImageItems] = useState<ImageItem[]>([]);
+    const [originalImageUrls, setOriginalImageUrls] = useState<string[]>([]);
+    const previewUrlsRef = useRef<string[]>([]);
 
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
@@ -184,17 +192,10 @@ export default function AdminDashboard() {
         }
     }, [authChecking, fetchVehicles]);
 
-    // CLEANUP PREVIEW URL
+    // CLEANUP LOCAL IMAGE PREVIEWS ON UNMOUNT
     useEffect(() => {
-        if (!selectedFile) return;
-
-        const objectUrl = URL.createObjectURL(selectedFile);
-        setPreview(objectUrl);
-
-        return () => {
-            URL.revokeObjectURL(objectUrl);
-        };
-    }, [selectedFile]);
+        return () => previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    }, []);
 
     // STATISTICS
     const total = vehicles.length;
@@ -235,8 +236,8 @@ export default function AdminDashboard() {
     function resetForm() {
         setForm(initialForm);
         setEditingId(null);
-        setSelectedFile(null);
-        setPreview("");
+        setImageItems([]);
+        setOriginalImageUrls([]);
         setModalError("");
     }
 
@@ -268,8 +269,14 @@ export default function AdminDashboard() {
             plate_number: vehicle.plate_number ?? "",
         });
 
-        setSelectedFile(null);
-        setPreview(vehicle.image ?? "");
+        const existingImages = Array.isArray(vehicle.images) && vehicle.images.length > 0
+            ? vehicle.images
+            : vehicle.image ? [vehicle.image] : [];
+        setOriginalImageUrls(existingImages);
+        setImageItems(existingImages.map((url, index) => ({
+            id: `existing-${vehicle.id}-${index}-${crypto.randomUUID()}`,
+            url,
+        })));
         setModalError("");
         setMessage("");
         setError("");
@@ -283,21 +290,45 @@ export default function AdminDashboard() {
         resetForm();
     }
 
-    function handleFileChange(file: File | null) {
-        if (!file) return;
+    function handleFilesChange(fileList: FileList | null) {
+        if (!fileList?.length) return;
 
-        if (!file.type.startsWith("image/")) {
-            setModalError("File harus berupa gambar.");
-            return;
-        }
+        const files = Array.from(fileList);
+        const validFiles: File[] = [];
 
-        if (file.size > 5 * 1024 * 1024) {
-            setModalError("Ukuran gambar maksimal 5 MB.");
-            return;
+        for (const file of files) {
+            if (!file.type.startsWith("image/")) {
+                setModalError(`"${file.name}" bukan file gambar.`);
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                setModalError(`"${file.name}" melebihi batas 5 MB.`);
+                return;
+            }
+            validFiles.push(file);
         }
 
         setModalError("");
-        setSelectedFile(file);
+        const newItems = validFiles.map((file) => {
+            const url = URL.createObjectURL(file);
+            previewUrlsRef.current.push(url);
+            return { id: crypto.randomUUID(), file, url };
+        });
+        setImageItems((current) => [...current, ...newItems]);
+    }
+
+    function removeImage(id: string) {
+        setImageItems((current) => current.filter((item) => item.id !== id));
+    }
+
+    function moveImageBy(index: number, direction: -1 | 1) {
+        setImageItems((current) => {
+            const target = index + direction;
+            if (target < 0 || target >= current.length) return current;
+            const reordered = [...current];
+            [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+            return reordered;
+        });
     }
 
     // SAVE VEHICLE
@@ -323,7 +354,7 @@ export default function AdminDashboard() {
 
             const year = Number(form.year);
             const price = Number(form.price);
-            const mileage = form.mileage ? Number(form.mileage) : null;
+            const mileage = form.mileage.trim() || null;
 
             if (!Number.isInteger(year) || year < 1900 || year > 2100) {
                 throw new Error("Tahun kendaraan tidak valid.");
@@ -331,13 +362,6 @@ export default function AdminDashboard() {
 
             if (!Number.isFinite(price) || price <= 0) {
                 throw new Error("Harga kendaraan harus lebih dari 0.");
-            }
-
-            if (
-                mileage !== null &&
-                (!Number.isFinite(mileage) || mileage < 0)
-            ) {
-                throw new Error("Odometer tidak valid.");
             }
 
             let duplicateQuery = supabase
@@ -358,35 +382,42 @@ export default function AdminDashboard() {
                 throw new Error("Slug sudah digunakan kendaraan lain.");
             }
 
-            let imageUrl = form.image;
-
-            if (selectedFile) {
-                const extension =
-                    selectedFile.name.split(".").pop()?.toLowerCase() || "jpg";
-
-                const filePath =
-                    `vehicles/${crypto.randomUUID()}.${extension}`;
-
-                const { error: uploadError } = await supabase.storage
-                    .from("vehicle-images")
-                    .upload(filePath, selectedFile, {
-                        cacheControl: "3600",
-                        upsert: false,
-                        contentType: selectedFile.type,
-                    });
-
-                if (uploadError) throw uploadError;
-
-                const { data: publicUrl } = supabase.storage
-                    .from("vehicle-images")
-                    .getPublicUrl(filePath);
-
-                imageUrl = publicUrl.publicUrl;
+            if (imageItems.length === 0) {
+                throw new Error("Minimal satu foto kendaraan wajib diisi.");
             }
 
-            if (!imageUrl) {
-                throw new Error("Foto kendaraan wajib diisi.");
+            const uploadedImages: string[] = [];
+
+            for (const item of imageItems) {
+                if (item.file) {
+                    const extension = item.file.name.split(".").pop()?.toLowerCase() || "jpg";
+                    const filePath = `vehicles/${crypto.randomUUID()}.${extension}`;
+
+                    const { error: uploadError } = await supabase.storage
+                        .from("vehicle-images")
+                        .upload(filePath, item.file, {
+                            cacheControl: "3600",
+                            upsert: false,
+                            contentType: item.file.type,
+                        });
+
+                    if (uploadError) throw uploadError;
+
+                    const { data: publicUrl } = supabase.storage
+                        .from("vehicle-images")
+                        .getPublicUrl(filePath);
+
+                    uploadedImages.push(publicUrl.publicUrl);
+                } else if (item.url) {
+                    uploadedImages.push(item.url);
+                }
             }
+
+            if (uploadedImages.length === 0) {
+                throw new Error("Minimal satu foto kendaraan wajib diisi.");
+            }
+
+            const imageUrl = uploadedImages[0];
 
             const payload = {
                 name: form.name.trim(),
@@ -399,12 +430,15 @@ export default function AdminDashboard() {
                 condition: form.condition,
                 status: form.status,
                 image: imageUrl,
+                images: uploadedImages,
                 mileage,
                 description: form.description,
                 color: form.color || null,
                 engine: form.engine || null,
                 plate_number: form.plate_number || null,
             };
+
+            let cleanupWarning = "";
 
             if (editingId) {
                 const { error: updateError } = await supabase
@@ -413,6 +447,31 @@ export default function AdminDashboard() {
                     .eq("id", editingId);
 
                 if (updateError) throw updateError;
+
+                // Hapus file Storage yang fotonya sudah dihapus dari daftar.
+                // Dilakukan setelah update database berhasil agar URL lama tidak hilang
+                // jika proses penyimpanan kendaraan gagal.
+                const removedImageUrls = originalImageUrls.filter(
+                    (url) => !uploadedImages.includes(url)
+                );
+                const storagePaths = removedImageUrls
+                    .map((url) => {
+                        const marker = "/storage/v1/object/public/vehicle-images/";
+                        const markerIndex = url.indexOf(marker);
+                        if (markerIndex === -1) return null;
+                        return decodeURIComponent(url.slice(markerIndex + marker.length).split("?")[0]);
+                    })
+                    .filter((path): path is string => Boolean(path));
+
+                if (storagePaths.length > 0) {
+                    const { error: storageDeleteError } = await supabase.storage
+                        .from("vehicle-images")
+                        .remove(storagePaths);
+
+                    if (storageDeleteError) {
+                        cleanupWarning = `Data tersimpan, tetapi beberapa foto lama gagal dihapus dari Storage: ${storageDeleteError.message}`;
+                    }
+                }
 
                 setMessage("Kendaraan berhasil diperbarui.");
             } else {
@@ -429,6 +488,7 @@ export default function AdminDashboard() {
             resetForm();
 
             await fetchVehicles();
+            if (cleanupWarning) setError(cleanupWarning);
         } catch (err) {
             setModalError(
                 err instanceof Error
@@ -769,53 +829,108 @@ export default function AdminDashboard() {
                         >
                             <div className="p-4 sm:p-6">
 
-                                {/* IMAGE */}
+                                {/* MULTIPLE VEHICLE IMAGES */}
                                 <div className="mb-7">
-                                    <label className="mb-3 block text-[10px] font-bold tracking-widest text-neutral-400">
-                                        FOTO KENDARAAN
-                                    </label>
+                                    <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+                                        <div>
+                                            <label className="block text-[10px] font-bold tracking-widest text-neutral-400">
+                                                FOTO KENDARAAN
+                                            </label>
+                                            <p className="mt-1 text-[10px] text-neutral-600">
+                                                Atur urutan lewat tombol panah di kanan. Foto paling atas menjadi foto utama.
+                                            </p>
+                                        </div>
+                                        <span className="text-[10px] font-bold text-red-500">{imageItems.length} FOTO</span>
+                                    </div>
 
-                                    <label className="flex min-h-36 cursor-pointer flex-col items-center justify-center overflow-hidden border border-dashed border-white/20 bg-black transition hover:border-red-500">
-                                        {preview ? (
-                                            <img
-                                                src={preview}
-                                                alt="Preview kendaraan"
-                                                className="h-48 w-full object-contain"
-                                            />
-                                        ) : (
-                                            <div className="p-8 text-center">
-                                                <p className="text-3xl text-neutral-600">+</p>
-                                                <p className="mt-3 text-xs font-bold">
-                                                    PILIH FOTO KENDARAAN
-                                                </p>
-                                                <p className="mt-1 text-[10px] text-neutral-600">
-                                                    JPG, PNG, WEBP · Maksimal 5 MB
-                                                </p>
+                                    <div className="space-y-2">
+                                        {imageItems.map((item, index) => (
+                                            <div
+                                                key={item.id}
+                                                className="flex items-center gap-3 border border-white/10 bg-[#0b0b0b] p-2"
+                                            >
+                                                <div className="h-16 w-20 shrink-0 overflow-hidden bg-[#1a1a1a]">
+                                                    {item.url && (
+                                                        <img
+                                                            src={item.url}
+                                                            alt={`Foto kendaraan ${index + 1}`}
+                                                            className="h-full w-full object-cover"
+                                                        />
+                                                    )}
+                                                </div>
+
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className="text-[10px] font-black text-white">
+                                                            FOTO {String(index + 1).padStart(2, "0")}
+                                                        </span>
+                                                        {index === 0 && (
+                                                            <span className="bg-red-600 px-2 py-1 text-[8px] font-black tracking-wider text-white">
+                                                                FOTO UTAMA
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <p className="mt-1 truncate text-[9px] text-neutral-600">
+                                                        {item.file?.name || "Foto tersimpan"}
+                                                    </p>
+                                                </div>
+
+                                                <div className="flex shrink-0 items-center gap-1">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => moveImageBy(index, -1)}
+                                                        disabled={index === 0}
+                                                        className="flex h-9 w-9 items-center justify-center border border-white/10 text-lg text-white transition active:bg-white/10 disabled:opacity-20"
+                                                        aria-label={`Pindahkan foto ${index + 1} ke atas`}
+                                                        title="Naikkan urutan"
+                                                    >
+                                                        ↑
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => moveImageBy(index, 1)}
+                                                        disabled={index === imageItems.length - 1}
+                                                        className="flex h-9 w-9 items-center justify-center border border-white/10 text-lg text-white transition active:bg-white/10 disabled:opacity-20"
+                                                        aria-label={`Pindahkan foto ${index + 1} ke bawah`}
+                                                        title="Turunkan urutan"
+                                                    >
+                                                        ↓
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => removeImage(item.id)}
+                                                        className="flex h-9 w-9 items-center justify-center border border-red-500/20 text-lg font-bold text-red-500 transition active:bg-red-500/10"
+                                                        aria-label={`Hapus foto ${index + 1}`}
+                                                        title="Hapus foto"
+                                                    >
+                                                        ×
+                                                    </button>
+                                                </div>
                                             </div>
-                                        )}
+                                        ))}
 
-                                        <input
-                                            type="file"
-                                            accept="image/jpeg,image/png,image/webp,image/avif"
-                                            className="hidden"
-                                            onChange={(e) =>
-                                                handleFileChange(e.target.files?.[0] ?? null)
-                                            }
-                                        />
-                                    </label>
-
-                                    {preview && (
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setSelectedFile(null);
-                                                setPreview("");
-                                                updateField("image", "");
-                                            }}
-                                            className="mt-2 text-[10px] text-red-500"
-                                        >
-                                            HAPUS FOTO
-                                        </button>
+                                        <label className="flex min-h-16 cursor-pointer items-center justify-center gap-3 border border-dashed border-white/20 bg-[#0b0b0b] px-4 py-4 text-center transition hover:border-red-500 hover:bg-red-500/5">
+                                            <span className="text-2xl text-neutral-500">+</span>
+                                            <span>
+                                                <span className="block text-[10px] font-black tracking-widest">TAMBAH FOTO</span>
+                                                <span className="mt-1 block text-[9px] text-neutral-600">JPG, PNG, WEBP · Maks. 5 MB/foto</span>
+                                            </span>
+                                            <input
+                                                type="file"
+                                                accept="image/jpeg,image/png,image/webp,image/avif"
+                                                multiple
+                                                className="hidden"
+                                                onChange={(e) => {
+                                                    handleFilesChange(e.target.files);
+                                                    e.currentTarget.value = "";
+                                                }}
+                                            />
+                                        </label>
+                                    </div>
+                                    {imageItems.length > 1 && (
+                                        <p className="mt-3 text-[10px] text-neutral-600">
+                                            Gunakan ↑ dan ↓ di sisi kanan untuk mengatur posisi foto. Foto nomor 01 menjadi foto utama.
+                                        </p>
                                     )}
                                 </div>
 

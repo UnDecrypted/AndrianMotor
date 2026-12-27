@@ -10,6 +10,7 @@ export type Vehicle = {
     condition: string;
     status: string;
     image: string;
+    images?: string[] | null;
     mileage: string;
     description: string;
     color?: string;
